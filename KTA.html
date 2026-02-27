@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem KTA Digital Elite - IMSF TNI AL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&family=Ms+Madi&family=Reenie+Beanie&family=Great+Vibes&display=swap');
+        
+        body {
+            background-color: #020617;
+            font-family: 'Roboto', sans-serif;
+            color: #f8fafc;
+        }
+
+        /* Container Kartu Utama */
+        .kta-card {
+            width: 450px;
+            height: 280px;
+            background: linear-gradient(135deg, #001f3f 0%, #003366 100%);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border: 3px solid #fbbf24;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Overlay Tekstur Serat Karbon */
+        .kta-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Perbaikan Logo Jangkar di Tengah (Watermark) */
+        .anchor-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 180px;
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 0;
+            color: white;
+            line-height: 1;
+        }
+
+        .kta-header {
+            border-bottom: 2px solid #fbbf24;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .kta-header-text h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            letter-spacing: 1.5px;
+            color: #fbbf24;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .kta-header-text p {
+            font-size: 9px;
+            margin: 0;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 15px;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .photo-frame {
+            width: 110px;
+            height: 140px;
+            border: 2px solid #fbbf24;
+            background-color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info-section {
+            font-size: 11px;
+            text-transform: uppercase;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .label {
+            color: #fbbf24;
+            font-size: 7px;
+            font-weight: bold;
+            margin-bottom: -1px;
+        }
+
+        .value {
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+            border-bottom: 1px solid rgba(251, 191, 36, 0.15);
+        }
+
+        #qrcode {
+            background: white;
+            padding: 4px;
+            border-radius: 4px;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+        .auto-signature-container {
+            position: relative;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: -5px;
+        }
+
+        .auto-signature {
+            font-family: 'Ms Madi', cursive;
+            font-size: 26px;
+            color: #3b82f6; /* Warna biru tinta pulpen lebih terang agar terlihat saat cetak */
+            text-shadow: 0.5px 0.5px 1px rgba(0,0,0,0.1);
+            transform: rotate(-4deg);
+            white-space: nowrap;
+            display: inline-block;
+            opacity: 0.9;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print { display: none; }
+            .kta-card { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-6xl mx-auto no-print">
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-500 italic uppercase">
+                Sistem Administrasi KTA Elite
+            </h1>
+            <p class="text-slate-400 mt-2 text-sm uppercase tracking-widest">Indonesian Naval Force Member Management System</p>
+        </header>
+
+        <div class="grid lg:grid-cols-2 gap-10">
+            <!-- PANEL INPUT -->
+            <div class="bg-slate-900 p-8 rounded-3xl border border-slate-800 shadow-xl">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span class="w-2 h-8 bg-yellow-500 rounded-full"></span>
+                    DATA INPUT ANGGOTA
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Nama Lengkap</label>
+                        <input type="text" id="inputNama" oninput="updateAll()" placeholder="Masukkan Nama Lengkap" class="w-full bg-slate-800 border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Pangkat</label>
+                        <input type="text" id="inputPangkat" oninput="updateAll()" placeholder="Contoh: Mayor Laut" class="w-full bg-slate-800 border-none rounded-xl px-4 py-3 outline-none text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Jabatan</label>
+                        <input type="text" id="inputJabatan" oninput="updateAll()" placeholder="Jabatan Saat Ini" class="w-full bg-slate-800 border-none rounded-xl px-4 py-3 outline-none text-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Gaya Tanda Tangan</label>
+                        <select id="inputGayaSign" onchange="updateAll()" class="w-full bg-slate-800 border-none rounded-xl px-4 py-3 outline-none text-white">
+                            <option value="'Ms Madi', cursive">Gaya 1 (Formal Script)</option>
+                            <option value="'Great Vibes', cursive">Gaya 2 (Elegant Flow)</option>
+                            <option value="'Reenie Beanie', cursive">Gaya 3 (Casual Pen)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Divisi</label>
+                        <select id="inputDivisi" onchange="updateAll()" class="w-full bg-slate-800 border-none rounded-xl px-4 py-3 outline-none text-white">
+                            <option value="Operasi Laut">Operasi Laut</option>
+                            <option value="Pasukan Khusus">Pasukan Khusus</option>
+                            <option value="Intelijen Maritim">Intelijen Maritim</option>
+                            <option value="Logistik & Armada">Logistik & Armada</option>
+                        </select>
+                    </div>
+
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Foto Profil</label>
+                        <input type="file" id="inputFoto" accept="image/*" class="w-full text-sm file:bg-blue-600 file:border-none file:text-white file:px-4 file:py-2 file:rounded-lg cursor-pointer bg-slate-800 p-2 rounded-xl">
+                    </div>
+                </div>
+
+                <div class="mt-8 flex gap-3">
+                    <button onclick="updateAll(true)" class="flex-1 bg-gradient-to-r from-blue-600 to-blue-800 py-4 rounded-xl font-bold uppercase tracking-widest shadow-lg hover:scale-[1.02] transition text-white">
+                        GENERATE DATA BARU
+                    </button>
+                    <button onclick="location.reload()" class="bg-slate-800 p-4 rounded-xl hover:bg-slate-700 transition">
+                        🔄 RESET
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL PREVIEW -->
+            <div class="flex flex-col items-center justify-center bg-slate-800 rounded-3xl p-8 border border-slate-700 sticky top-10">
+                <div id="ktaDownloadArea" class="kta-card">
+                    <!-- Logo Jangkar Watermark (Difiksi Posisi) -->
+                    <div class="anchor-watermark">⚓</div>
+
+                    <div class="kta-header">
+                        <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-blue-900 font-bold text-xl">⚓</div>
+                        <div class="kta-header-text">
+                            <h1>INDONESIAN MARITIME SECURITY FORCE</h1>
+                            <p>Indonesian Naval Force Member Card</p>
+                        </div>
+                    </div>
+
+                    <div class="main-content">
+                        <div class="photo-frame">
+                            <img id="displayFoto" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23475569' d='M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z'/%3E%3C/svg%3E">
+                        </div>
+
+                        <div class="info-section">
+                            <div>
+                                <div class="label">NAMA LENGKAP</div>
+                                <div id="displayName" class="value text-[13px]">JAKA SAMUDRA</div>
+
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <div class="label">NRP / ID</div>
+                                        <div id="displayNRP" class="value text-[10px]">NRP. 2026.4921</div>
+                                    </div>
+                                    <div>
+                                        <div class="label">PANGKAT</div>
+                                        <div id="displayPangkat" class="value text-[10px]">MAYOR LAUT</div>
+                                    </div>
+                                </div>
+
+                                <div class="label">JABATAN</div>
+                                <div id="displayJabatan" class="value text-[10px]">KOMANDAN KRI</div>
+
+                                <div class="label">DIVISI</div>
+                                <div id="displayDivisi" class="value text-yellow-400 text-[10px]">OPERASI LAUT</div>
+                            </div>
+
+                            <div class="flex justify-between items-end relative">
+                                <div>
+                                    <div class="label">BERLAKU HINGGA</div>
+                                    <div id="displayExpiry" class="value text-[9px] border-none m-0">20 FEB 2031</div>
+                                </div>
+                                
+                                <div class="auto-signature-container">
+                                    <div id="autoSignDisplay" class="auto-signature">Jaka Samudra</div>
+                                </div>
+
+                                <div id="qrcode"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 grid grid-cols-2 gap-4 w-full">
+                    <button onclick="downloadKTA()" class="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-500 py-3 rounded-xl font-bold shadow-lg transition text-white">
+                        💾 SIMPAN PNG
+                    </button>
+                    <button onclick="window.print()" class="flex items-center justify-center gap-2 bg-white text-slate-900 hover:bg-slate-200 py-3 rounded-xl font-bold shadow-lg transition">
+                        🖨️ CETAK KARTU
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Penanganan Foto
+        document.getElementById('inputFoto').addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('displayFoto').src = reader.result;
+            }
+            if(e.target.files[0]) reader.readAsDataURL(e.target.files[0]);
+        });
+
+        let currentNRP = `NRP. 2026.${Math.floor(Math.random() * 9000) + 1000}`;
+
+        // Pemrosesan Utama
+        function updateAll(isNew = false) {
+            const nama = document.getElementById('inputNama').value || 'JAKA SAMUDRA';
+            const pangkat = document.getElementById('inputPangkat').value || 'MAYOR LAUT';
+            const jabatan = document.getElementById('inputJabatan').value || 'KOMANDAN KRI';
+            const divisi = document.getElementById('inputDivisi').value;
+            const gayaSign = document.getElementById('inputGayaSign').value;
+            
+            if(isNew) {
+                const date = new Date();
+                currentNRP = `NRP. ${date.getFullYear()}.${Math.floor(Math.random() * 9000) + 1000}`;
+            }
+            
+            const expiryDate = new Date();
+            expiryDate.setFullYear(expiryDate.getFullYear() + 5);
+            const months = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
+            const expiryStr = `${expiryDate.getDate()} ${months[expiryDate.getMonth()]} ${expiryDate.getFullYear()}`;
+
+            document.getElementById('displayName').innerText = nama.toUpperCase();
+            document.getElementById('displayPangkat').innerText = pangkat.toUpperCase();
+            document.getElementById('displayJabatan').innerText = jabatan.toUpperCase();
+            document.getElementById('displayDivisi').innerText = divisi.toUpperCase();
+            document.getElementById('displayNRP').innerText = currentNRP;
+            document.getElementById('displayExpiry').innerText = expiryStr;
+
+            const signDisplay = document.getElementById('autoSignDisplay');
+            signDisplay.innerText = formatSignatureName(nama);
+            signDisplay.style.fontFamily = gayaSign;
+
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: `VALID-IMSF:${currentNRP}:${nama}`,
+                width: 44,
+                height: 44
+            });
+
+            if(isNew) addToHistory(nama, currentNRP);
+        }
+
+        function formatSignatureName(str) {
+            return str.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        function addToHistory(nama, nrp) {
+            const list = document.getElementById('historyList');
+            if(!list) return;
+            const item = document.createElement('div');
+            item.className = "bg-slate-900 p-3 rounded-lg border border-slate-700 text-xs shadow-inner";
+            item.innerHTML = `<div class="font-bold text-yellow-500">${nama}</div><div class="opacity-50">${nrp}</div>`;
+            if(list.children.length > 3) list.removeChild(list.lastChild);
+            list.prepend(item);
+        }
+
+        function downloadKTA() {
+            const kta = document.getElementById('ktaDownloadArea');
+            html2canvas(kta, { 
+                scale: 3,
+                useCORS: true,
+                backgroundColor: null
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `KTA_IMSF_${currentNRP}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+
+        window.onload = () => {
+            updateAll();
+        }
+    </script>
+</body>
+</html>
